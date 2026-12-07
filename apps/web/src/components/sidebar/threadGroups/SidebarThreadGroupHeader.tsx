@@ -1,9 +1,11 @@
+import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { useGT } from "gt-react";
 import { memo, type ReactNode } from "react";
 
 import { CollapsibleSectionHeader } from "../../ui/collapsible-section-header";
 import { openThreadGroupsDialog } from "./threadGroupsDialogState";
+import { HideThreadTags } from "./ThreadTagChips";
 import {
   sidebarThreadGroupRowId,
   type SidebarThreadGroupSection,
@@ -55,6 +57,13 @@ export function threadGroupSectionItems(
       section={section}
       onToggle={groups.toggle}
     />,
-    ...section.threads.map((thread) => renderRow(thread, sidebarThreadGroupRowId(section.id))),
+    ...section.threads.map((thread) => (
+      <HideThreadTags
+        key={scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))}
+        tags={section.hiddenTags}
+      >
+        {renderRow(thread, sidebarThreadGroupRowId(section.id))}
+      </HideThreadTags>
+    )),
   ]);
 }

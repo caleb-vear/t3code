@@ -106,6 +106,14 @@ function rowsByGroup(container: HTMLElement) {
   return result;
 }
 
+/** The tag chips on one fixture thread's row, including any "+N". */
+function chipsOf(container: HTMLElement, threadId: string) {
+  const row = container.querySelector(`[data-thread-item$=":${threadId}"]`);
+  if (row === null) throw new Error(`no row for ${threadId}`);
+  const chips = row.querySelector("[data-testid=sidebar-thread-tags]");
+  return [...(chips?.children ?? [])].map((chip) => chip.textContent);
+}
+
 describe("sidebar thread groups", () => {
   it("lists active threads under the first group they match, then Ungrouped", async () => {
     await using harness = await renderSidebar(FIXTURE_GROUPS);
@@ -129,6 +137,30 @@ describe("sidebar thread groups", () => {
     await expect.element(screen.getByTestId("sidebar-thread-tags").first()).toBeInTheDocument();
   });
 
+  it("leaves a group's own tags off the chips of rows inside it", async () => {
+    await using harness = await renderSidebar(FIXTURE_GROUPS);
+    const { container } = harness.screen;
+    await expect.element(harness.screen.getByText("Drover ETA model refresh")).toBeVisible();
+    expect(chipsOf(container, "fixture-10")).toEqual(["smp-calibration"]);
+    expect(chipsOf(container, "fixture-8")).toEqual([]);
+    expect(chipsOf(container, "fixture-6")).toEqual(["drover"]);
+    expect(chipsOf(container, "fixture-14")).toEqual([]);
+    // Pinned rows sit outside the groups and keep every tag.
+    expect(chipsOf(container, "fixture-0")).toEqual(["agent-leads"]);
+    expect(chipsOf(container, "fixture-2")).toEqual(["falco", "infra"]);
+  });
+
+  it("hides every tag of an all-of group, and Ungrouped rows keep theirs", async () => {
+    await using harness = await renderSidebar([
+      { id: "g-both", name: "Drover SMP", tags: ["drover", "smp-calibration"], match: "all" },
+    ]);
+    const { container } = harness.screen;
+    await expect.element(harness.screen.getByText("Drover ETA model refresh")).toBeVisible();
+    expect(rowsByGroup(container)["g-both"]).toEqual(["fixture-10"]);
+    expect(chipsOf(container, "fixture-10")).toEqual([]);
+    expect(chipsOf(container, "fixture-8")).toEqual(["drover"]);
+  });
+
   it("collapses a group to its header", async () => {
     using _storage = { [Symbol.dispose]: () => localStorage.clear() };
     await using harness = await renderSidebar(FIXTURE_GROUPS);
@@ -146,5 +178,6 @@ describe("sidebar thread groups", () => {
     const { screen } = harness;
     await expect.element(screen.getByText("Lead routing by territory")).toBeVisible();
     expect(groupHeaders(screen.container)).toEqual([]);
+    expect(chipsOf(screen.container, "fixture-10")).toEqual(["drover", "smp-calibration"]);
   });
 });

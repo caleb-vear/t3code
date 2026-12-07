@@ -2,7 +2,7 @@ import {
   threadTagHue,
   visibleThreadTags,
 } from "@t3tools/client-runtime/state/thread-groups/threadGroups";
-import type { CSSProperties } from "react";
+import { createContext, type CSSProperties, type ReactNode, use } from "react";
 
 import { cn } from "~/lib/utils";
 import { Badge } from "../../ui/badge";
@@ -24,11 +24,19 @@ export function ThreadTagChip(props: { tag: string; className?: string }) {
   );
 }
 
+const NO_HIDDEN_TAGS: ReadonlyArray<string> = [];
+const HiddenThreadTags = createContext(NO_HIDDEN_TAGS);
+
+/** Rows inside a tag group skip the group's own tags, which its header already names. */
+export function HideThreadTags(props: { tags: ReadonlyArray<string>; children: ReactNode }) {
+  return <HiddenThreadTags value={props.tags}>{props.children}</HiddenThreadTags>;
+}
+
 /** A thread's tags on its sidebar row: two at most, then a count of the rest. */
 export function ThreadTagChips(props: { tags: ReadonlyArray<string> | undefined }) {
-  const tags = props.tags ?? [];
-  if (tags.length === 0) return null;
-  const { shown, overflow } = visibleThreadTags(tags);
+  const hidden = use(HiddenThreadTags);
+  const { shown, overflow } = visibleThreadTags(props.tags ?? NO_HIDDEN_TAGS, hidden);
+  if (shown.length === 0 && overflow === 0) return null;
   return (
     <span
       data-testid="sidebar-thread-tags"

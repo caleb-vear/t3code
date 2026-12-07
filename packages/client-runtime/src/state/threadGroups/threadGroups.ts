@@ -112,13 +112,16 @@ export function planThreadTagChanges(
 }
 
 /** Tags shown on a row: the first `max`, and how many more there are. */
+/** A row's chips: `hidden` tags (its group's own) are left out before the cap and the count. */
 export function visibleThreadTags(
   tags: ReadonlyArray<string>,
+  hidden: ReadonlyArray<string> = NO_TAGS,
   max = 2,
 ): { readonly shown: ReadonlyArray<string>; readonly overflow: number } {
-  return tags.length <= max
-    ? { shown: tags, overflow: 0 }
-    : { shown: tags.slice(0, max), overflow: tags.length - max };
+  const rest = hidden.length === 0 ? tags : tags.filter((tag) => !hidden.includes(tag));
+  return rest.length <= max
+    ? { shown: rest, overflow: 0 }
+    : { shown: rest.slice(0, max), overflow: rest.length - max };
 }
 
 const TAG_HUE_STEPS = 12;

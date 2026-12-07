@@ -116,6 +116,18 @@ describe("thread tag helpers", () => {
     expect(visibleThreadTags(["a", "b", "c", "d"])).toEqual({ shown: ["a", "b"], overflow: 2 });
   });
 
+  it("leaves out a group's own tags before capping and counting", () => {
+    expect(visibleThreadTags(["drover"], ["drover"])).toEqual({ shown: [], overflow: 0 });
+    expect(visibleThreadTags(["drover", "smp-calibration"], ["drover"])).toEqual({
+      shown: ["smp-calibration"],
+      overflow: 0,
+    });
+    expect(visibleThreadTags(["a", "x", "b", "y", "c"], ["x", "y"])).toEqual({
+      shown: ["a", "b"],
+      overflow: 1,
+    });
+  });
+
   it("derives a stable hue per tag", () => {
     expect(threadTagHue("drover")).toBe(threadTagHue("drover"));
     const hues = ["agent-leads", "drover", "smp-calibration", "falco", "infra"].map(threadTagHue);

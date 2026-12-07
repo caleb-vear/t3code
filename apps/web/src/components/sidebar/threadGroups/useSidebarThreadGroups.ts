@@ -17,6 +17,8 @@ export interface SidebarThreadGroupSection {
   readonly id: string;
   /** Null for the ungrouped section, which the header names itself. */
   readonly name: string | null;
+  /** The group's own tags, which its rows leave off their chips. */
+  readonly hiddenTags: ReadonlyArray<string>;
   readonly collapsed: boolean;
   /** Every thread in the section. */
   readonly count: number;
@@ -67,12 +69,14 @@ export function useSidebarThreadGroups(input: {
   const section = (
     id: string,
     name: string | null,
+    hiddenTags: ReadonlyArray<string>,
     threads: readonly EnvironmentThreadShell[],
   ): SidebarThreadGroupSection => {
     const collapsed = collapsedIds.includes(id);
     return {
       id,
       name,
+      hiddenTags,
       collapsed,
       count: threads.length,
       // A closed group still lists the open thread, as closed shelves and folders do.
@@ -83,9 +87,9 @@ export function useSidebarThreadGroups(input: {
   };
   const sections = partition.sections
     .filter((entry) => entry.threads.length > 0)
-    .map((entry) => section(entry.group.id, entry.group.name, entry.threads));
+    .map((entry) => section(entry.group.id, entry.group.name, entry.group.tags, entry.threads));
   if (partition.ungrouped.length > 0) {
-    sections.push(section(UNGROUPED_SECTION_ID, null, partition.ungrouped));
+    sections.push(section(UNGROUPED_SECTION_ID, null, [], partition.ungrouped));
   }
   return {
     sections,
