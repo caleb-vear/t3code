@@ -3,6 +3,7 @@ import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import { asLaunchingThread } from "@t3tools/client-runtime/state/thread-inbox";
 import { ThreadHoverCard, ThreadHoverCardTrigger } from "../ThreadHoverCard";
 import { ThreadTerminalStatusButton } from "../ThreadStatusIndicators";
+import { ThreadTagChips } from "./threadGroups/ThreadTagChips";
 import { discardComposerDraft } from "../../lib/discardComposerDraft";
 import { formatWorktreePathForDisplay } from "../../worktreeCleanup";
 import { contextMenuSourceOf } from "../../contextMenuSource";
@@ -1630,6 +1631,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         return (
           <>
             {title}
+            <ThreadTagChips tags={thread.source.tags} />
             {isRegeneratingTitle ? (
               <span role="status" className="sr-only">
                 <T>Regenerating title</T>
@@ -1804,6 +1806,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             )}
             {draftIndicator}
             {title}
+            <ThreadTagChips tags={thread.source.tags} />
             {multiline ? titleLineItems : null}
             {pinIndicator}
             {hostPressureIcon}

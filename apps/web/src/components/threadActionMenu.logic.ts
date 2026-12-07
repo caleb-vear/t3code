@@ -21,6 +21,7 @@ export type ThreadActionMenuId =
   | `snooze:${string}`
   | "unsnooze"
   | "rename"
+  | "edit-tags"
   | "regenerate-title"
   | "mark-unread"
   | "share-guest"
@@ -132,6 +133,8 @@ export interface ThreadActionMenuState {
   readonly canMoveWorkspace?: boolean;
   /** A No project thread with its own folder, on a server that can promote it. */
   readonly canTurnIntoProject?: boolean;
+  /** Fork: the thread's server accepts `thread.tag.set`. */
+  readonly canEditTags?: boolean;
 }
 
 /** Local navigation, read markers, and copying remain available to read-only clients. */
@@ -236,6 +239,9 @@ export function buildThreadActionMenuItems(
       disabled: state.canRename === false,
       separatorBefore: true,
     },
+    ...(state.canEditTags
+      ? [{ id: "edit-tags" as const, label: resolve(msg("Edit tags…")), icon: "hash" }]
+      : []),
     ...(state.supports.titleRegeneration
       ? [
           {

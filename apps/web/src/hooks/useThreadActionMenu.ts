@@ -57,6 +57,7 @@ import { useCopyToClipboard } from "./useCopyToClipboard";
 import { useNewThreadHandler } from "./useHandleNewThread";
 import { useClientSettings } from "./useSettings";
 import { canTurnThreadIntoProject, useThreadActions } from "./useThreadActions";
+import { openThreadTagEditor } from "../components/sidebar/threadGroups/threadGroupsDialogState";
 
 function failureToast(title: string, error: unknown) {
   toastManager.add(
@@ -162,6 +163,8 @@ export function useThreadActionMenu(input: {
       canContinueElsewhere:
         threadCanStartHandoff(thread.handoff) && readCanMoveThreads(threadRef.environmentId),
       canTurnIntoProject: canTurnThreadIntoProject(threadRef),
+      // The tag editor checks the server version itself and explains when tags are unavailable.
+      canEditTags: configLoaded,
     });
     const run = async (action: ThreadActionMenuId) => {
       const api = readLocalApi();
@@ -265,6 +268,9 @@ export function useThreadActionMenu(input: {
           return;
         case "rename":
           onStartRename?.();
+          return;
+        case "edit-tags":
+          openThreadTagEditor(threadRef);
           return;
         case "regenerate-title": {
           if (isRegeneratingTitle) return;

@@ -14,6 +14,7 @@ import { SidebarInput, SidebarMenuButton } from "../ui/sidebar";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuItemLabel, MenuSeparator } from "../ui/menu";
 import { useSearchQueryHistoryStore } from "../../searchQueryHistoryStore";
+import { SidebarThreadGroupsMenu } from "./threadGroups/SidebarThreadGroupsMenu";
 
 export interface SidebarThreadHeaderProps {
   hasProjects: boolean;
@@ -128,6 +129,7 @@ export function SidebarThreadHeader({
       </div>
       <div className="flex shrink-0 items-center">
         {hasProjects ? projectScope : null}
+        <SidebarThreadGroupsMenu />
         <SidebarHeaderIconButton
           label={gt`New thread`}
           tooltip={
